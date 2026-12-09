@@ -30,7 +30,14 @@ Deploy `target/epms.war` to Tomcat 9, or build with `docker build -t epms .` and
 
 ## Deployment
 
-Create a Neon PostgreSQL database using a JDBC URL ending in `?sslmode=require`, configure the same variables in Render, and deploy the Dockerfile. The `/health` endpoint returns `OK`.
+Build and deploy the included Dockerfile to any container platform (such as Render). Configure a pooled Neon `DATABASE_URL` ending in `?sslmode=require`; the container uses the platform-provided `PORT`. Keep `SEED_DEMO_DATA=false` in production. The application creates its schema on its first successful database connection, and `/health` returns `OK` after startup.
+
+For a new environment, use the direct (non-`-pooler`) Neon connection string only for schema migration or administration. Use the pooled `DATABASE_URL` for the deployed application.
+
+```bash
+docker build -t epms .
+docker run --rm -p 8080:8080 -e DATABASE_URL="postgresql://USER:PASSWORD@HOST/DB?sslmode=require" epms
+```
 
 Demo accounts:
 
@@ -56,6 +63,31 @@ The demo rows are defined in `src/main/resources/demo-seed.sql` and can be appli
 | Servlet integration | `com.epms.controller` and filters |
 
 See [docs/architecture.mmd](docs/architecture.mmd) and [docs/er-diagram.mmd](docs/er-diagram.mmd).
+
+## Data access, security, and tests
+
+SQL is isolated in JDBC adapters under `com.epms.dao`. `JdbcUserDAO` implements the full
+`UserDAO`/`GenericDAO` contract; user deactivation is a soft delete so historical reviews and
+goals retain their identity. `JdbcPortalDAO` owns portal queries and writes, while
+`JdbcReviewDAO` owns the atomic review-plus-notification transaction. Services apply business
+validation before persistence, and assignment constraints are checked again by the DAO SQL
+to prevent stale or forged employee, manager, and review-cycle identifiers.
+
+Authenticated sessions rotate their identifier after login, use HTTP-only cookies and a
+30-minute inactivity timeout, and are not cached by the browser. All state-changing POST
+requests require a cryptographically random session-bound CSRF token. Role filters protect
+Admin and Manager functions, company reports are limited to those roles, and goal/review
+queries enforce employee ownership and manager team membership.
+
+Run the unit and in-memory JDBC integration suite with:
+
+```bash
+mvn test
+```
+
+Tests cover BCrypt and CSRF token behavior, user CRUD, employee/team data scoping, unauthorized
+goal and review assignments, rating validation, and review transaction commit/rollback behavior.
+H2 is used only as a test-scoped dependency; production continues to use PostgreSQL.
 
 ## Product walkthrough and role workflows
 

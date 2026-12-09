@@ -57,6 +57,7 @@
         <div class="card-body">
           <p class="text-secondary small">Create a department for a new team or business unit.</p>
           <form method="post">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <label class="form-label" for="departmentName">Department name</label>
             <input id="departmentName" class="form-control mb-3" name="name" placeholder="e.g. Customer Success" required maxlength="100">
             <button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i>Add department</button>

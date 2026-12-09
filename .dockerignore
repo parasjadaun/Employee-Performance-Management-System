@@ -4,4 +4,9 @@ target/
 .idea/
 .vscode/
 .env
+.env.local
+node_modules/
+target/
+.tomcat-runtime/
+.tomcat.zip
 README.md

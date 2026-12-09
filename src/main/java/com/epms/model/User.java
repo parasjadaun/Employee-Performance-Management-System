@@ -12,6 +12,7 @@ public abstract class User {
     private String passwordHash;
     private String role;
     private Integer departmentId;
+    private Integer managerId;
 
     protected User() {
     }
@@ -46,6 +47,8 @@ public abstract class User {
     public void setRole(String role) { this.role = role; }
     public Integer getDepartmentId() { return departmentId; }
     public void setDepartmentId(Integer departmentId) { this.departmentId = departmentId; }
+    public Integer getManagerId() { return managerId; }
+    public void setManagerId(Integer managerId) { this.managerId = managerId; }
 
     @Override
     public boolean equals(Object other) {

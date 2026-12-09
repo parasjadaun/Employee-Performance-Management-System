@@ -12,12 +12,12 @@
         </c:if>
         <c:if test="${sessionScope.user.role == 'MANAGER'}"><li class="nav-item"><a class="nav-link ${pageContext.request.servletPath == '/team/goals' ? 'active' : ''}" href="${pageContext.request.contextPath}/team/goals"><i class="bi bi-bullseye me-1"></i>Goals</a></li><li class="nav-item"><a class="nav-link ${pageContext.request.servletPath == '/team/reviews' ? 'active' : ''}" href="${pageContext.request.contextPath}/team/reviews"><i class="bi bi-star me-1"></i>Reviews</a></li></c:if>
         <c:if test="${sessionScope.user.role == 'EMPLOYEE'}"><li class="nav-item"><a class="nav-link ${pageContext.request.servletPath == '/employee/goals' ? 'active' : ''}" href="${pageContext.request.contextPath}/employee/goals"><i class="bi bi-bullseye me-1"></i>My goals</a></li><li class="nav-item"><a class="nav-link ${pageContext.request.servletPath == '/employee/self-assessment' ? 'active' : ''}" href="${pageContext.request.contextPath}/employee/self-assessment"><i class="bi bi-journal-check me-1"></i>Reviews</a></li></c:if>
-        <li class="nav-item"><a class="nav-link ${pageContext.request.servletPath == '/reports' ? 'active' : ''}" href="${pageContext.request.contextPath}/reports"><i class="bi bi-bar-chart me-1"></i>Reports</a></li>
+        <c:if test="${sessionScope.user.role == 'ADMIN' || sessionScope.user.role == 'MANAGER'}"><li class="nav-item"><a class="nav-link ${pageContext.request.servletPath == '/reports' ? 'active' : ''}" href="${pageContext.request.contextPath}/reports"><i class="bi bi-bar-chart me-1"></i>Reports</a></li></c:if>
         <li class="nav-item"><a class="nav-link ${pageContext.request.servletPath == '/notifications' ? 'active' : ''}" href="${pageContext.request.contextPath}/notifications"><i class="bi bi-bell me-1"></i>Notifications</a></li>
       </ul>
       <button class="btn btn-link nav-theme-toggle me-2" type="button" data-theme-toggle aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
       <span class="navbar-text me-3 user-chip"><i class="bi bi-person-circle me-1"></i><c:out value="${sessionScope.user.name}"/> <small><c:out value="${sessionScope.user.roleLabel}"/></small></span>
-      <a class="btn btn-light btn-sm" href="${pageContext.request.contextPath}/logout"><i class="bi bi-box-arrow-right"></i>Logout</a>
+      <form method="post" action="${pageContext.request.contextPath}/logout" class="d-inline"><input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"><button class="btn btn-light btn-sm"><i class="bi bi-box-arrow-right"></i>Logout</button></form>
     </div>
   </div>
 </nav>

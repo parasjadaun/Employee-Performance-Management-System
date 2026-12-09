@@ -6,5 +6,7 @@ target/
 .env.local
 *.iml
 .neon
+.tomcat-runtime/
+.tomcat.zip
 .env.local
 node_modules/

@@ -11,6 +11,7 @@ import java.util.logging.Logger;
 
 /**
  * Creates the initial PostgreSQL schema when the users table is absent.
+ * Demo data is only loaded when explicitly enabled with SEED_DEMO_DATA=true.
  */
 public final class SchemaInitializer {
     private static final Logger LOGGER = Logger.getLogger(SchemaInitializer.class.getName());
@@ -29,11 +30,20 @@ public final class SchemaInitializer {
             if (usersTableExists(connection)) {
                 return;
             }
-            String schema = readSchema();
+            boolean originalAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
             try (Statement statement = connection.createStatement()) {
+                String schema = readSchema();
                 executeStatements(statement, schema);
-                String demoSeed = readResource("/demo-seed.sql");
-                executeStatements(statement, demoSeed);
+                if (seedDemoData()) {
+                    executeStatements(statement, readResource("/demo-seed.sql"));
+                }
+                connection.commit();
+            } catch (SQLException | IOException exception) {
+                connection.rollback();
+                throw exception;
+            } finally {
+                connection.setAutoCommit(originalAutoCommit);
             }
             LOGGER.info("Database schema initialized");
         }
@@ -64,5 +74,9 @@ public final class SchemaInitializer {
                 statement.execute(query);
             }
         }
+    }
+
+    private static boolean seedDemoData() {
+        return "true".equalsIgnoreCase(System.getenv("SEED_DEMO_DATA"));
     }
 }
