@@ -20,7 +20,7 @@
     document.querySelectorAll('[data-table-filter]').forEach(function (input) {
       input.addEventListener('input', function () {
         const query = input.value.toLowerCase().trim();
-        document.querySelectorAll(input.dataset.tableFilter + ' tbody tr').forEach(function (row) {
+        document.querySelectorAll(input.dataset.tableFilter + ' > *').forEach(function (row) {
           row.hidden = query && !row.textContent.toLowerCase().includes(query);
         });
       });
